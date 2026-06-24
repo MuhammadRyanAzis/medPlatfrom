@@ -14,8 +14,9 @@ export default function KonsultasiTab({ user }: { user?: any }) {
   const router = useRouter();
 
   useEffect(() => {
+    if (!user) return;
     fetchBookings();
-  }, []);
+  }, [user]);
 
   const fetchBookings = async () => {
     try {

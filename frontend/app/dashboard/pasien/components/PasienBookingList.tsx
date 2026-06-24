@@ -12,6 +12,9 @@ export default function PasienBookingList({ user }: { user?: any }) {
   const router = useRouter();
 
   useEffect(() => {
+    // Hanya fetch setelah user tersedia dan terautentikasi
+    if (!user) return;
+
     fetchBookings();
     
     // Polling daftar booking agar realtime
@@ -20,7 +23,7 @@ export default function PasienBookingList({ user }: { user?: any }) {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [user]);
 
   const fetchBookings = async () => {
     try {

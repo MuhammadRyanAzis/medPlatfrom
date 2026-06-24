@@ -30,6 +30,11 @@ export class MasterController {
         return this.masterService.getDokters({ spesialisasi, hari, jam });
     }
 
+    @Get('obat')
+    async getObat() {
+        return this.masterService.getAllObat();
+    }
+
     @Get('obat/pasien')
     @UseGuards(AuthGuard('jwt'), RolesGuard)
     @Roles('PASIEN')

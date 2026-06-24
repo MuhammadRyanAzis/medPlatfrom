@@ -3,19 +3,17 @@
 import { useEffect, useState, use, useRef } from "react";
 import { useAuth } from "../../../../lib/useAuth";
 import { api } from "../../../../lib/api";
-import { Button } from "../../../../components/ui/button";
-import { Input } from "../../../../components/ui/input";
 import { useToast } from "../../../../components/ToastProvider";
-import { useRouter } from "next/navigation";
-import { Send, FileText, ArrowLeft, Stethoscope, Wifi } from "lucide-react";
+import { Stethoscope } from "lucide-react";
 
 import ChatMessageBubble from "./components/ChatMessageBubble";
 import ResepDigitalModal from "./components/ResepDigitalModal";
 import CheckoutPaymentModal from "./components/CheckoutPaymentModal";
+import ChatHeader from "./components/ChatHeader";
+import ChatInput from "./components/ChatInput";
 
 export default function ChatPage({ params }: { params: Promise<{ bookingId: string }> }) {
   const { user, isLoading: authLoading } = useAuth(["PASIEN", "DOKTER"]);
-  const router = useRouter();
   const { addToast } = useToast();
   const { bookingId } = use(params);
 
@@ -103,39 +101,11 @@ export default function ChatPage({ params }: { params: Promise<{ bookingId: stri
       <div className="relative z-10 flex flex-col flex-1 max-w-3xl w-full mx-auto px-2 sm:px-4 py-2 sm:py-6 h-[100dvh]">
         <div className="flex flex-col flex-1 bg-white/80 backdrop-blur-2xl rounded-2xl sm:rounded-3xl shadow-2xl shadow-teal-900/10 border border-white/60 overflow-hidden">
 
-          {/* ===== HEADER ===== */}
-          <div className="bg-gradient-to-r from-teal-600 to-emerald-600 px-6 py-4 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => router.push(user?.role === 'DOKTER' ? "/dashboard/dokter" : "/dashboard/pasien")}
-                className="p-2 bg-white/20 hover:bg-white/30 rounded-xl text-white transition-colors"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                  <Stethoscope className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h2 className="font-bold text-white text-base leading-tight">Ruang Konsultasi</h2>
-                  <p className="text-teal-100 text-xs flex items-center gap-1">
-                    <Wifi className="w-3 h-3" /> Online · Sesi #{bookingId}
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              {user?.role === 'DOKTER' && (
-                <button
-                  onClick={() => setShowResepModal(true)}
-                  className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white text-sm font-medium px-3 py-2 rounded-xl transition-all border border-white/20"
-                >
-                  <FileText className="w-4 h-4" />
-                  Resep Digital
-                </button>
-              )}
-            </div>
-          </div>
+          <ChatHeader 
+            user={user} 
+            bookingId={bookingId} 
+            setShowResepModal={setShowResepModal} 
+          />
 
           {/* ===== CHAT AREA ===== */}
           <div className="flex-1 overflow-y-auto p-5 space-y-1"
@@ -163,26 +133,12 @@ export default function ChatPage({ params }: { params: Promise<{ bookingId: stri
             <div ref={chatEndRef} />
           </div>
 
-          {/* ===== INPUT AREA ===== */}
-          <div className="bg-white/90 backdrop-blur-xl px-5 py-4 border-t border-zinc-100 shrink-0">
-            <form onSubmit={handleSend} className="flex gap-3 items-center">
-              <Input
-                value={pesan}
-                onChange={e => setPesan(e.target.value)}
-                placeholder="Ketik pesan konsultasi Anda..."
-                className="flex-1 bg-zinc-50/80 border-zinc-200 focus-visible:ring-teal-500 rounded-2xl h-12 px-5 text-sm shadow-inner"
-                disabled={sending}
-              />
-              <Button
-                type="submit"
-                disabled={sending || !pesan.trim()}
-                className="bg-gradient-to-br from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white rounded-2xl h-12 w-12 p-0 flex items-center justify-center shadow-lg shadow-teal-500/30 transition-all disabled:opacity-50"
-              >
-                <Send className="w-5 h-5" />
-              </Button>
-            </form>
-            <p className="text-center text-[11px] text-zinc-400 mt-2">Percakapan ini bersifat rahasia dan aman 🔒</p>
-          </div>
+          <ChatInput 
+            pesan={pesan} 
+            setPesan={setPesan} 
+            handleSend={handleSend} 
+            sending={sending} 
+          />
 
         </div>
       </div>

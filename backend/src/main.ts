@@ -20,10 +20,11 @@ async function bootstrap() {
 
   SwaggerModule.setup('swagger', app, document);
 
-  await app.listen(3000, '0.0.0.0');
+  const port = process.env.PORT || 3000;
+  await app.listen(port, '0.0.0.0');
 
-  console.log('Backend run on port 3000');
-  console.log('Swagger: http://localhost:3000/swagger');
+  console.log(`Backend run on port ${port}`);
+  console.log(`Swagger: http://localhost:${port}/swagger`);
 }
 
 bootstrap();
